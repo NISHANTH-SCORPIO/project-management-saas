@@ -16,6 +16,7 @@ public class UserManagementService {
     private final UserRepository userRepository;
     private final OrganizationRepository organizationRepository;
     private final PasswordEncoder passwordEncoder;
+    private final RefreshTokenRepository refreshTokenRepository;
 
     @Transactional
     public UserResponse createUser(CreateUserRequest request) {
@@ -64,7 +65,9 @@ public class UserManagementService {
             throw new IllegalArgumentException("You cannot deactivate yourself");
         }
         user.setActive(false);
+        refreshTokenRepository.revokeAllByUserId(user.getId());
         return toResponse(user, orgId);
+
     }
 
     private User findInOrg(Long userId, Long orgId) {
